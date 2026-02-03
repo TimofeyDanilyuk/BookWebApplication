@@ -1,0 +1,94 @@
+﻿@model BookWebApplication.Models.Stores
+
+@{
+    ViewBag.Title = "Добавление магазина";
+}
+
+<div class="page-title">Добавление магазина</div>
+
+<div id="saveMessage" style="margin-top:10px;"></div>
+
+@using (Html.BeginForm("Create", "Stores", FormMethod.Post, new { id = "storeForm" }))
+{
+    <div class="form-group">
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name, new { id = "nameInput" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Address)
+        @Html.TextBoxFor(m => m.Address, new { id = "addressInput" })
+        @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+        <span id="storeError" class="text-danger"></span>
+    </div>
+
+    <button type="button" id="saveBtn" class="btn-primary">Сохранить</button>
+
+    <p class="page-footer">Для возвращения на главную страницу нажмите на иконку в заголовке страницы</p>
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+
+    let storeIsValid = true;
+
+    function checkStore() {
+    let name = $('#nameInput').val().trim();
+    let address = $('#addressInput').val().trim();
+
+    if (!name || !address) {
+        resetStoreState();
+        storeIsValid = true;
+        return;
+    }
+
+    $.get("@Url.Action("IsStoreExists", "Stores")", { name: name, address: address, _t: new Date().getTime() }, function(response) {
+        
+        storeIsValid = response.isValid;
+
+        if (!storeIsValid) {
+            $('#storeError').text('Магазин с таким названием и адресом уже существует');
+            $('#saveBtn').prop('disabled', true);
+            $('#nameInput, #addressInput').addClass('input-validation-error');
+        } else {
+            resetStoreState();
+        }
+    });
+}
+
+    function resetStoreState() {
+        $('#storeError').text('');
+        $('#saveBtn').prop('disabled', false);
+        $('#nameInput, #addressInput').removeClass('input-validation-error');
+    }
+
+    $('#nameInput, #addressInput').on('input blur', checkStore);
+
+    $('#saveBtn').click(function() {
+        if (!storeIsValid) return;
+
+        var form = $('#storeForm');
+
+        $.ajax({
+            url: form.attr('action'),
+            type: form.attr('method'),
+            data: form.serialize(),
+            dataType: "json",
+            success: function (response) {
+                if (response.success) {
+                    $('#saveMessage').html('<div class="alert alert-success" style="margin-top:10px;">' + response.message + '</div>');
+                    form[0].reset();
+                } else {
+                    $('#saveMessage').html('<div class="alert alert-danger" style="margin-top:10px;">' + response.message + '</div>');
+                }
+            },
+            error: function (xhr, status, error) {
+                $('#saveMessage').html('<div class="alert alert-danger" style="margin-top:10px;">Ошибка при запросе на сервер: ' + error + '</div>');
+            }
+        });
+    });
+
+});
+</script>

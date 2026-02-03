@@ -1,0 +1,86 @@
+﻿@model List<BookWebApplication.ViewModels.BookStoreViewModel>
+@{
+    var stores = ViewBag.Stores as List<BookWebApplication.Models.Stores>;
+}
+
+@{
+    ViewBag.Title = "Книги в магазинах";
+}
+
+<div class="page-title">Книги в магазинах</div>
+
+<div id="saveMessage"></div>
+
+@using (Html.BeginForm("Save", "BookStores", FormMethod.Post, new { id = "bookStoresForm" }))
+{
+    <div class="table-wrapper" style="overflow: auto; max-height: 500px;">
+        <table border="1">
+            <tr>
+                <th>Книга</th>
+                @foreach (var store in stores)
+                {
+                    <th>@store.Name</th>
+                }
+            </tr>
+
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>@Model[i].BookTitle</td>
+                    @{
+                        int j = 0;
+                        foreach (var storeEntry in Model[i].StoreQuantities)
+                        {
+                            <td>
+                                <input type="number" min="0"
+                                       name="[@i].StoreQuantities[@j].Value"
+                                       value="@storeEntry.Value"
+                                       style="width:60px" />
+                                <input type="hidden" name="[@i].StoreQuantities[@j].Key"
+                                       value="@storeEntry.Key" />
+                            </td>
+                            j++;
+                        }
+                    }
+                    <input type="hidden" name="[@i].BookId" value="@Model[i].BookId" />
+                </tr>
+            }
+        </table>
+    </div>
+
+    <br />
+    <button type="button" id="saveBtn" class="btn-primary">Сохранить</button>
+
+}
+
+<p class="page-footer">Для возвращения на главную страницу нажмите на иконку в заголовке страницы</p>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#bookStoresForm input[type="number"]').on('input', function () {
+        let val = parseInt($(this).val());
+        if (isNaN(val) || val < 0) {
+            $(this).val(0);
+        }
+    });
+
+    $('#saveBtn').click(function () {
+        var form = $('#bookStoresForm');
+
+        $.ajax({
+            url: form.attr('action'),
+            type: form.attr('method'),
+            data: form.serialize(),
+            success: function (response) {
+                if (response.success) {
+                    $('#saveMessage').html('<div class="alert alert-success">' + response.message + '</div>');
+                } else {
+                    $('#saveMessage').html('<div class="alert alert-danger">' + response.message + '</div>');
+                }
+            },
+            error: function () {
+                $('#saveMessage').html('<div class="alert alert-danger">Ошибка при запросе на сервер</div>');
+            }
+        });
+    });
+</script>

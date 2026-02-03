@@ -1,0 +1,14 @@
+﻿@{
+    ViewBag.Title = "Главная";
+}
+
+<div class="page-title">
+    Учёт книг
+</div>
+
+<div class="menu">
+    <a class="btn-primary" href="@Url.Action("Create", "Books")">Внесение книг</a>
+    <a class="btn-primary" href="@Url.Action("Create", "Stores")">Внесение магазинов</a>
+    <a class="btn-primary" href="@Url.Action("Index", "BookStores")">Количество книг по магазинам</a>
+    <a class="btn-primary" href="@Url.Action("Index", "Search")">Поиск книг</a>
+</div>

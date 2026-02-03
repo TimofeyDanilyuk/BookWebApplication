@@ -1,0 +1,97 @@
+﻿@model BookWebApplication.Models.Books
+
+@{ 
+    ViewBag.Title = "Внесение книги";
+}
+
+<div class="page-title">Внесение книги</div>
+
+<div id="saveMessage" style="margin-top:10px;"></div>
+
+@using (Html.BeginForm("Create", "Books", FormMethod.Post, new { id = "bookForm" }))
+{
+    <div class="form-group">
+        @Html.LabelFor(m => m.Title)
+        @Html.TextBoxFor(m => m.Title)
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Author)
+        @Html.TextBoxFor(m => m.Author)
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Genre)
+        @Html.TextBoxFor(m => m.Genre)
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.ISBN)
+        @Html.TextBoxFor(m => m.ISBN, new { id = "isbnInput" })
+        @Html.ValidationMessageFor(m => m.ISBN, "", new { @class = "text-danger" })
+        <span id="isbnError" class="text-danger"></span>
+    </div>
+
+    <button type="button" id="saveBtn" class="btn-primary">Сохранить</button>
+
+    <p class="page-footer">Для возвращения на главную страницу нажмите на иконку в заголовке страницы</p>
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let isbnIsValid = true;
+
+    $('#isbnInput').on('input blur', function () {
+        let isbn = $(this).val().trim();
+
+        if (!isbn) {
+            resetIsbnState();
+            return;
+        }
+
+        $.get('@Url.Action("IsIsbnExists", "Books")',
+            { isbn: isbn },
+            function (isValid) {
+
+                isbnIsValid = isValid;
+
+                if (!isValid) {
+                    $('#isbnError').text('Книга с таким ISBN уже существует');
+                    $('#isbnInput').addClass('input-validation-error');
+                    $('#saveBtn').prop('disabled', true);
+                } else {
+                    resetIsbnState();
+                }
+            }
+        );
+    });
+
+    function resetIsbnState() {
+        $('#isbnError').text('');
+        $('#isbnInput').removeClass('input-validation-error');
+        $('#saveBtn').prop('disabled', false);
+    }
+
+    $('#saveBtn').click(function () {
+        if (!isbnIsValid) return;
+
+        var form = $('#bookForm');
+
+        $.ajax({
+            url: form.attr('action'),
+            type: form.attr('method'),
+            data: form.serialize(),
+            success: function (response) {
+                if (response.success) {
+                    $('#saveMessage').html('<div class="alert alert-success">' + response.message + '</div>');
+                    form[0].reset();
+                } else {
+                    $('#saveMessage').html('<div class="alert alert-danger">' + response.message + '</div>');
+                }
+            },
+            error: function () {
+                $('#saveMessage').html('<div class="alert alert-danger">Ошибка при запросе на сервер</div>');
+            }
+        });
+    });
+</script>
