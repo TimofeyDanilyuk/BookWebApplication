@@ -8,8 +8,10 @@
 
 @using (Html.BeginForm("Index", "Search", FormMethod.Get))
 {
-    <input type="text" name="query" />
-    <button type="submit">Поиск</button>
+    <div class="form-group">
+        <input type="text" name="query" />
+    </div>
+    <button class="btn-primary" type="submit">Поиск</button>
 }
 
 <table class="table-wrapper" border="1">
